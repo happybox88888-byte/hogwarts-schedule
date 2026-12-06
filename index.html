@@ -1,16 +1,3 @@
-Я понял все замечания. Давайте сделаем финальную шлифовку:
-
-1. **Свечи** — опустим их ниже, чтобы они были полностью видны (сейчас они обрезаны верхним краем).
-2. **Цвета** — вместо текста «Цвет 1, Цвет 2» сделаем визуальные квадратики-выкрасы прямо в выпадающем списке.
-3. **Палочка** — заменим на аккуратную, ровную SVG-палочку без «изломов».
-4. **Птичку** — уберем герб 🦅 рядом с заголовком.
-5. **Подзаголовок** — уберем фразу «Помни: сова прилетит...».
-6. **Карточка урока** — сделаем ее более похожей на кусочек пергамента (с неровными краями и текстурой).
-7. **Форма добавления** — оставим стилистику старинной книги (свитка), как вам понравилось.
-
-Замените код в вашем `index.html` на этот:
-
-```html
 <!doctype html>
 <html lang="ru">
 <head>
@@ -43,9 +30,26 @@ button,input,select,textarea,a,.event,label,.header-plus{cursor:pointer}
 button,input,select,textarea{font:inherit}
 h1,h2,.app-title,.week-label,.nav-btn,.save,.cancel,.delete{font-family:"Cinzel Decorative",Georgia,serif}
 
-/* Свечи (опущены ниже) */
+/* Летающие фразы */
+.floating-phrase {
+  position: fixed;
+  color: rgba(240, 210, 122, 0.15);
+  font-family: "IM Fell English", Georgia, serif;
+  font-style: italic;
+  font-size: 18px;
+  pointer-events: none;
+  z-index: 1;
+  animation: floatPhrase var(--dur) ease-in-out infinite alternate;
+  text-shadow: 0 0 10px rgba(201, 162, 39, 0.3);
+}
+@keyframes floatPhrase {
+  0% { transform: translateY(0) rotate(var(--rot)); }
+  100% { transform: translateY(-30px) rotate(calc(var(--rot) + 3deg)); }
+}
+
+/* Свечи (опущены ниже, амплитуда больше) */
 .candle-ceiling{
-  position:fixed;top:20px;left:0;right:0;height:100px;z-index:2;pointer-events:none;
+  position:fixed;top:40px;left:0;right:0;height:100px;z-index:2;pointer-events:none;
   display:flex;justify-content:space-around;
 }
 .hanging-candle{
@@ -67,7 +71,7 @@ h1,h2,.app-title,.week-label,.nav-btn,.save,.cancel,.delete{font-family:"Cinzel 
   animation:flicker 1.2s ease-in-out infinite alternate;
 }
 @keyframes flicker{from{transform:translateX(-50%) scale(.9);opacity:.8}to{transform:translateX(-50%) scale(1.2);opacity:1}}
-@keyframes floaty{0%{transform:translateY(0) rotate(-2deg)}100%{transform:translateY(-8px) rotate(2deg)}}
+@keyframes floaty{0%{transform:translateY(0) rotate(-4deg)}100%{transform:translateY(-15px) rotate(4deg)}}
 
 /* Звезды */
 .bg-layer{position:fixed;inset:0;overflow:hidden;pointer-events:none}
@@ -117,16 +121,28 @@ h1,h2,.app-title,.week-label,.nav-btn,.save,.cancel,.delete{font-family:"Cinzel 
 .day-column.today{background-color:rgba(58,44,16,.25)}
 .time-label{position:absolute;left:0;right:0;height:var(--cell);display:flex;align-items:flex-start;justify-content:center;padding-top:2px;color:#9c8a5f;font-size:14px;font-weight:700}
 
-/* Карточка урока (пергамент с рваными краями) */
+/* Карточка урока (Рваный пергамент) */
 .event{
-  position:absolute;right:6px;left:6px;padding:10px;overflow:hidden;border-radius:3px;
+  position:absolute;right:6px;left:6px;padding:12px 10px;overflow:hidden;
   box-sizing:border-box;color:var(--ink);
-  box-shadow: 2px 3px 6px rgba(0,0,0,0.5), inset 0 0 20px rgba(160,120,40,0.1);
   transition:transform .15s;
-  /* Текстура пергамента */
+  
+  /* Эффект рваных краев (вырванный кусок) */
+  --mask: linear-gradient(#000 0 0) 50%/calc(100% - 10px) 100% no-repeat,
+    radial-gradient(farthest-side,#000 97%,#0000) 0 0/10px 10px space;
+  -webkit-mask: var(--mask);
+  mask: var(--mask);
+  
+  box-shadow: 0 4px 8px rgba(0,0,0,0.6);
+}
+.event:hover{transform:scale(1.02);}
+
+/* Текстура пергамента внутри */
+.event::before {
+  content:""; position:absolute; inset:0; z-index:-1;
   background-image: url('data:image/svg+xml;utf8,<svg width="100" height="100" xmlns="http://www.w3.org/2000/svg"><filter id="noise"><feTurbulence type="fractalNoise" baseFrequency="0.05" numOctaves="3" stitchTiles="stitch"/><feColorMatrix type="matrix" values="0 0 0 0 0.8  0 0 0 0 0.7  0 0 0 0 0.5  0 0 0 0.15 0"/></filter><rect width="100%" height="100%" filter="url(%23noise)"/></svg>');
 }
-.event:hover{transform:scale(1.02)}
+
 .event-title{padding-right:28px;font-size:15px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.2;border-bottom:1px dashed rgba(90,74,44,0.4);padding-bottom:3px;margin-bottom:3px}
 .event-time{margin-top:2px;font-size:12px;font-weight:700;opacity:0.8;font-style:italic}
 .event-footer{position:absolute;right:7px;bottom:6px;left:7px;display:flex;justify-content:space-between}
@@ -135,7 +151,7 @@ h1,h2,.app-title,.week-label,.nav-btn,.save,.cancel,.delete{font-family:"Cinzel 
 /* 36 цветов */
 .event-c01{background-color:#e6eef5} .event-c02{background-color:#dceaf7} .event-c03{background-color:#c8e6d4} .event-c04{background-color:#d4ecd8} .event-c05{background-color:#e2f0d8} .event-c06{background-color:#eaf0c9} .event-c07{background-color:#f5e0a8} .event-c08{background-color:#f7e8b0} .event-c09{background-color:#f7e2cc} .event-c10{background-color:#f5d4bc} .event-c11{background-color:#f5dccc} .event-c12{background-color:#f5ccc8} .event-c13{background-color:#f5d2d2} .event-c14{background-color:#f2c4c4} .event-c15{background-color:#f5c8cc} .event-c16{background-color:#f5dce4} .event-c17{background-color:#f2ccd4} .event-c18{background-color:#f0c4dc} .event-c19{background-color:#ecd4e6} .event-c20{background-color:#e6d0f2} .event-c21{background-color:#e2d0e6} .event-c22{background-color:#e6ddf2} .event-c23{background-color:#d8d8f2} .event-c24{background-color:#d0d8f2} .event-c25{background-color:#d8e6f2} .event-c26{background-color:#d4ece8} .event-c27{background-color:#d4ece0} .event-c28{background-color:#d8efe8} .event-c29{background-color:#e0f1f3} .event-c30{background-color:#f2e4c8} .event-c31{background-color:#f7f2d6} .event-c32{background-color:#f2e8d2} .event-c33{background-color:#e8dcc0} .event-c34{background-color:#e8ccb4} .event-c35{background-color:#dde4d4} .event-c36{background-color:#e6e4bd}
 
-/* Чекбокс (квадратик) */
+/* Чекбокс */
 .complete-label{position:absolute;top:6px;right:6px;z-index:5;width:24px;height:24px;cursor:pointer}
 .complete-checkbox{position:absolute;opacity:0}
 .complete-mark{display:grid;width:20px;height:20px;place-items:center;border:2px solid #8a6d1f;border-radius:3px;color:transparent;background:rgba(255,248,225,.8);font-weight:900;font-size:14px;transition:all .18s}
@@ -157,7 +173,6 @@ h1,h2,.app-title,.week-label,.nav-btn,.save,.cancel,.delete{font-family:"Cinzel 
   box-shadow: 0 0 40px rgba(201,162,39,.3), inset 0 0 30px rgba(160,120,40,.15);
   position:relative;
 }
-/* Золотые уголки на свитке */
 .modal-card::before, .modal-card::after { content:""; position:absolute; width:20px; height:20px; border:2px solid var(--gold); border-radius:2px; pointer-events:none; }
 .modal-card::before { top:8px; left:8px; border-right:0; border-bottom:0; }
 .modal-card::after { bottom:8px; right:8px; border-left:0; border-top:0; }
@@ -252,7 +267,6 @@ let events=[], editing=null, week=new Date();
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const days=["Пн","Вт","Ср","Чт","Пт","Сб","Вс"], months=["января","февраля","марта","апреля","мая","июня","июля","августа","сентября","октября","ноября","декабря"];
 
-// Цвета для списка (с реальными hex-кодами для отображения в option)
 const COLOR_HEX = [
   "#e6eef5","#dceaf7","#c8e6d4","#d4ecd8","#e2f0d8","#eaf0c9","#f5e0a8","#f7e8b0","#f7e2cc","#f5d4bc",
   "#f5dccc","#f5ccc8","#f5d2d2","#f2c4c4","#f5c8cc","#f5dce4","#f2ccd4","#f0c4dc","#ecd4e6","#e6d0f2",
@@ -296,12 +310,13 @@ function buildColorSelect(){
     const o=document.createElement("option"); 
     o.value=c.k; 
     o.textContent=c.hex; 
-    o.style.background = c.hex; // Выкрас в списке
+    o.style.background = c.hex; 
     o.style.color = "#2a1f14"; 
     s.appendChild(o); 
   });
 }
 
+// Искры вылетают с кончика палочки
 function createSparks(x, y, n=15) {
   const l = $("#sparkLayer");
   const colors = ["#f0d27a", "#fff6c8", "#c9a227", "#ffffff"];
@@ -310,7 +325,9 @@ function createSparks(x, y, n=15) {
     const e = document.createElement("div"); e.className = "click-spark";
     const size = 4 + Math.random() * 8;
     e.style.width = size + "px"; e.style.height = size + "px";
-    e.style.left = x + "px"; e.style.top = y + "px";
+    // Смещаем точку появления к кончику палочки (примерно +15px по X, -15px по Y от курсора)
+    e.style.left = (x + 15) + "px"; 
+    e.style.top = (y - 15) + "px";
     e.style.setProperty("--x", Math.cos(a) * d + "px");
     e.style.setProperty("--y", Math.sin(a) * d + "px");
     e.style.background = `radial-gradient(circle, #fff, ${colors[i % colors.length]} 40%, transparent 80%)`;
@@ -337,6 +354,28 @@ function bg() {
       candle.style.setProperty("--dur", (2 + Math.random() * 2) + "s");
       candle.style.animationDelay = (Math.random() * 2) + "s";
       ceil.appendChild(candle);
+  }
+
+  // Плавающие фразы
+  const phrases = [
+    "Шалость удалась", 
+    "Клянусь, что замышляю только шалость",
+    "Идём в Хогсмид", 
+    "Люмос",
+    "Нокс",
+    "Экспекто Патронум"
+  ];
+  
+  for(let i=0; i<12; i++){
+    const p = document.createElement("div");
+    p.className = "floating-phrase";
+    p.textContent = phrases[Math.floor(Math.random() * phrases.length)];
+    p.style.left = (Math.random() * 90) + "%";
+    p.style.top = (Math.random() * 80 + 10) + "%";
+    p.style.setProperty("--dur", (4 + Math.random() * 4) + "s");
+    p.style.setProperty("--rot", (-10 + Math.random() * 20) + "deg");
+    p.style.animationDelay = (Math.random() * 3) + "s";
+    document.body.appendChild(p);
   }
 }
 
@@ -422,4 +461,3 @@ start();
 </script>
 </body>
 </html>
-```
