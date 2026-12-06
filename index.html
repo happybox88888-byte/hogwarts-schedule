@@ -22,18 +22,21 @@ body{
   margin:0;min-height:100vh;overflow:hidden;color:var(--parchment);
   font-family:"IM Fell English",Georgia,serif;
   background:radial-gradient(ellipse at 50% -10%, #1c2b45 0%, #0b1626 45%, #060b14 100%);
+  
+  /* Палочка. Хотспот (28 4) ровно на верхнем кончике */
   cursor: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32"><path d="M5 27 L23 9" stroke="%235E3A1F" stroke-width="3" stroke-linecap="round"/><path d="M23 9 L27 5" stroke="%23F0D27A" stroke-width="3" stroke-linecap="round"/><circle cx="25" cy="7" r="3" fill="%23FFF" opacity="0.9"/><circle cx="25" cy="7" r="6" fill="%23F0D27A" opacity="0.4"/></svg>') 28 4, auto !important;
 }
+/* Убираем превращение в руку */
 button,input,select,textarea,a,.event,label,.header-plus{cursor:inherit !important}
 button,input,select,textarea{font:inherit}
 h1,h2,.app-title,.week-label,.nav-btn,.save,.cancel,.delete{font-family:"Cinzel Decorative",Georgia,serif}
 
-/* Эффект нажатия для кнопок */
+/* Эффект нажатия (уменьшение и разжатие) */
 button, .event, .header-plus {
-  transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+  transition: transform 0.15s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 button:active, .event:active, .header-plus:active {
-  transform: scale(0.95) !important;
+  transform: scale(0.92) !important;
 }
 
 /* Свечи */
@@ -108,7 +111,7 @@ button:active, .event:active, .header-plus:active {
 .day-column.today{background-color:rgba(58,44,16,.25)}
 .time-label{position:absolute;left:0;right:0;height:var(--cell);display:flex;align-items:flex-start;justify-content:center;padding-top:2px;color:#9c8a5f;font-size:14px;font-weight:700}
 
-/* Карточка урока */
+/* Карточка урока (Пергамент) */
 .event{
   position:absolute;right:6px;left:6px;padding:12px 10px;overflow:hidden;
   box-sizing:border-box;color:var(--ink);
@@ -121,6 +124,7 @@ button:active, .event:active, .header-plus:active {
 }
 .event:hover{transform:scale(1.02);}
 .event:active{transform:scale(0.95);}
+
 .event::before {
   content:""; position:absolute; inset:0; z-index:-1;
   background-image: url('data:image/svg+xml;utf8,<svg width="100" height="100" xmlns="http://www.w3.org/2000/svg"><filter id="noise"><feTurbulence type="fractalNoise" baseFrequency="0.05" numOctaves="3" stitchTiles="stitch"/><feColorMatrix type="matrix" values="0 0 0 0 0.8  0 0 0 0 0.7  0 0 0 0 0.5  0 0 0 0.15 0"/></filter><rect width="100%" height="100%" filter="url(%23noise)"/></svg>');
@@ -311,12 +315,24 @@ async function load() {
   } catch (e) { console.error(e); events = []; }
 }
 
+// Оптимизированная функция сохранения (отправляет данные сразу)
 async function save() {
   try {
-    const existing = await apiCall('schedule?id=eq.main');
-    if (existing && existing.length > 0) await apiCall('schedule?id=eq.main', 'PATCH', { events });
-    else await apiCall('schedule', 'POST', { id: 'main', events });
-  } catch (e) { console.error(e); alert("Не удалось сохранить!"); }
+    const headers = { 
+      'apikey': SUPABASE_KEY, 
+      'Authorization': `Bearer ${SUPABASE_KEY}`, 
+      'Content-Type': 'application/json' 
+    };
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/schedule?id=eq.main`, {
+      method: 'PATCH',
+      headers: headers,
+      body: JSON.stringify({ events })
+    });
+    if (!res.ok) throw new Error(await res.text());
+  } catch (e) { 
+    console.error("Детали ошибки:", e); 
+    alert("Не удалось сохранить! Ошибка: " + e.message); 
+  }
 }
 
 function buildColorSelect(){
