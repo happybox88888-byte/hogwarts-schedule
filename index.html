@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Расписание Хогвартса</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700;900&family=IM+Fell+English:ital@0;1&display=swap" rel="stylesheet">
+<style>
+:root{--cell:95px;--line:rgba(201,162,39,.28);--gold:#c9a227;--gold-bright:#f0d27a;--parchment:#e8dcc0;--ink:#2a1f14}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;overflow:hidden;color:var(--parchment);font-family:"IM Fell English","Cinzel",Georgia,serif;background:radial-gradient(ellipse at 50% -10%, #1c2b45 0%, #0b1626 45%, #060b14 100%)}
+button,input,select,textarea{font:inherit}button{cursor:pointer}
+h1,h2,.app-title,.week-label,.nav-btn,.save,.cancel,.delete{font-family:"Cinzel",Georgia,serif}
+.bg-layer{position:fixed;inset:0;overflow:hidden;pointer-events:none}.bg-layer.stars{z-index:0}.bg-layer.deco{z-index:1}
+.star{position:absolute;border-radius:50%;background:#fff;box-shadow:0 0 6px #fff,0 0 12px rgba(201,162,39,.6);animation:twinkle var(--dur) ease-in-out infinite alternate}
+@keyframes twinkle{from{opacity:.15;transform:scale(.7)}to{opacity:1;transform:scale(1.15)}}
+.candle{position:absolute;width:8px;height:34px;border-radius:3px;background:linear-gradient(#f3e6c4,#b99a5a);box-shadow:0 0 20px rgba(240,210,122,.35);animation:floaty var(--dur) ease-in-out infinite alternate}
+.candle::before{content:"";position:absolute;left:50%;top:-10px;width:6px;height:12px;transform:translateX(-50%);border-radius:50% 50% 40% 40%;background:radial-gradient(circle at 50% 70%,#fff6c8,#f0c14b 50%,#e07b1a 90%);box-shadow:0 0 12px #ffcf6b,0 0 24px rgba(224,123,26,.7);animation:flicker 1.2s ease-in-out infinite alternate}
+@keyframes flicker{from{transform:translateX(-50%) scale(.9);opacity:.85}to{transform:translateX(-50%) scale(1.1);opacity:1}}
+@keyframes floaty{to{transform:translateY(-14px)}}
+.app{position:relative;z-index:5;width:min(1260px,calc(100vw - 30px));margin:10px auto}
+.toolbar{display:flex;align-items:center;justify-content:space-between;gap:18px;margin-bottom:14px;flex-wrap:wrap}
+.title-area{display:flex;flex-direction:column;gap:10px;flex:1;min-width:280px}.title-top{display:flex;align-items:center;gap:20px;flex-wrap:wrap}
+.crest{font-size:38px;line-height:1;filter:drop-shadow(0 0 10px rgba(201,162,39,.8));animation:crestGlow 3s ease-in-out infinite alternate}
+@keyframes crestGlow{from{filter:drop-shadow(0 0 6px rgba(201,162,39,.5))}to{filter:drop-shadow(0 0 16px rgba(240,210,122,.9))}}
+.app-title{margin:0;font-size:clamp(26px,4vw,40px);font-weight:900;letter-spacing:.04em;color:var(--gold-bright);text-shadow:0 0 18px rgba(201,162,39,.55),0 2px 0 #000}
+.app-subtitle{color:#b7a98a;font-size:15px;font-style:italic}
+.week-controls{display:flex;align-items:center;gap:10px}
+.nav-btn,.week-label{height:48px;border-radius:8px;border:1px solid var(--gold);box-shadow:0 0 12px rgba(201,162,39,.25),inset 0 0 8px rgba(201,162,39,.12)}
+.nav-btn{width:52px;color:var(--gold-bright);font-size:26px;font-weight:900;background:linear-gradient(180deg,#1b2740,#0f1828);transition:transform .15s,box-shadow .15s}
+.nav-btn:hover{transform:translateY(-1px);box-shadow:0 0 20px rgba(240,210,122,.5)}
+.week-label{display:flex;align-items:center;min-width:220px;padding:0 18px;background:linear-gradient(180deg,#1b2740,#0f1828);font-weight:700;color:var(--gold-bright)}
+.calendar-shell{padding:6px;overflow:hidden;border-radius:14px;border:2px solid var(--gold);background:linear-gradient(180deg,#0e1727,#080e18);box-shadow:0 0 30px rgba(201,162,39,.2),inset 0 0 24px rgba(201,162,39,.08)}
+.calendar-wrap{height:calc(100vh - 150px);overflow:auto;border-radius:10px}
+.calendar{min-width:960px;display:grid;grid-template-columns:82px repeat(7,minmax(126px,1fr))}
+.corner,.day-head{position:sticky;top:0;z-index:10;height:68px;background:linear-gradient(180deg,#1a2437,#101a29)}
+.corner{border-bottom:1px solid var(--gold)}
+.day-head{display:flex;align-items:center;justify-content:center;padding:9px 37px 9px 7px;color:var(--gold-bright);text-align:center;font-size:14px;font-weight:700;letter-spacing:.03em;border-bottom:1px solid var(--gold);border-right:1px solid var(--line)}
+.day-head.today{background:linear-gradient(180deg,#3a2c10,#1d1606);box-shadow:inset 0 0 18px rgba(240,210,122,.4)}
+.header-plus{position:absolute;top:7px;right:7px;width:27px;height:27px;border:1px solid var(--gold);border-radius:50%;color:var(--gold-bright);background:transparent;font-size:20px;font-weight:900;transition:all .18s}
+.header-plus:hover{background:rgba(201,162,39,.2);box-shadow:0 0 12px rgba(240,210,122,.6);transform:rotate(90deg)}
+.time-column,.day-column{position:relative;height:calc(var(--cell) * 15);background-image:linear-gradient(to bottom,var(--line) 0 1px,transparent 1px);background-size:100% var(--cell)}
+.time-column{border-right:1px solid var(--line);background-color:rgba(10,17,29,.6)}
+.day-column{border-right:1px solid var(--line);background-color:rgba(18,28,45,.35)}
+.day-column.today{background-color:rgba(58,44,16,.25)}
+.half-line{position:absolute;left:0;right:0;height:1px;background:var(--line);opacity:.4;pointer-events:none}
+.time-label{position:absolute;left:0;right:0;height:var(--cell);display:flex;align-items:flex-start;justify-content:center;padding-top:2px;color:#9c8a5f;font-size:13px;font-weight:700;font-family:"Cinzel",Georgia,serif}
+.event{position:absolute;right:6px;left:6px;padding:8px;overflow:hidden;border:1px solid var(--gold);border-radius:8px;cursor:pointer;box-sizing:border-box;background:linear-gradient(180deg,#f6ecd2,#e2d3ab);color:var(--ink);box-shadow:0 2px 0 rgba(0,0,0,.35),0 0 14px rgba(201,162,39,.18),inset 0 0 12px rgba(160,120,40,.18);transition:transform .15s,box-shadow .15s}
+.event:hover{transform:translateY(-1px);box-shadow:0 4px 0 rgba(0,0,0,.35),0 0 20px rgba(240,210,122,.4),inset 0 0 12px rgba(160,120,40,.2)}
+.event-title{padding-right:28px;font-size:14px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.2;color:#2a1f14}
+.event-time{margin-top:2px;color:#6b5528;font-size:11px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.2}
+.event-footer{position:absolute;right:7px;bottom:6px;left:7px;display:flex;justify-content:space-between;align-items:center}
+.event-link{padding:4px 9px;border:1px solid var(--gold);border-radius:5px;color:#5c1a24;background:rgba(255,248,225,.75);font-size:12px;font-weight:700;line-height:1;text-decoration:none;font-family:"Cinzel",Georgia,serif}
+.event-school{background:linear-gradient(180deg,#e6eef5,#c9d8e6)}.event-sky{background:linear-gradient(180deg,#dceaf7,#bcd3e8)}.event-gold{background:linear-gradient(180deg,#f5e0a8,#dcc076)}.event-red{background:linear-gradient(180deg,#f5d2d2,#e0a8a8)}.event-purple{background:linear-gradient(180deg,#e6ddf2,#c9b9e0)}
+.complete-label{position:absolute;top:6px;right:6px;z-index:5;width:24px;height:24px;cursor:pointer}.complete-checkbox{position:absolute;opacity:0}.complete-mark{display:grid;width:22px;height:22px;place-items:center;border:2px solid #8a6d1f;border-radius:5px;color:transparent;background:rgba(255,248,225,.7);font-weight:900;font-size:14px;cursor:pointer;transition:all .18s}.complete-checkbox:checked+.complete-mark{color:#1a1000;background:#f0d27a;box-shadow:0 0 10px rgba(240,210,122,.9)}.event.completed{border-color:var(--gold-bright);box-shadow:0 0 16px rgba(240,210,122,.55),inset 0 0 12px rgba(160,120,40,.2);opacity:.85}.event.completed .event-title{text-decoration:line-through;opacity:.75}
+.now-line{position:absolute;right:0;left:0;z-index:4;height:2px;background:linear-gradient(90deg,transparent,#f0d27a,#f0d27a,transparent);box-shadow:0 0 10px #f0d27a;pointer-events:none}.now-label{position:absolute;top:-18px;left:-69px;padding:5px 9px;border:1px solid var(--gold);border-radius:5px;color:var(--gold-bright);background:#1a1206;font-size:12px;font-weight:700;font-family:"Cinzel",Georgia,serif}
+.modal{position:fixed;inset:0;z-index:40;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(3,8,16,.78)}.modal.open{display:flex}.modal-card{width:min(520px,100%);max-height:calc(100vh - 40px);overflow:auto;padding:24px;border:2px solid var(--gold);border-radius:12px;background:linear-gradient(180deg,#f6ecd2,#e2d3ab);color:var(--ink);box-shadow:0 0 40px rgba(201,162,39,.4),0 20px 60px rgba(0,0,0,.7),inset 0 0 30px rgba(160,120,40,.15)}
+.modal-header{display:flex;justify-content:space-between;align-items:center}.modal-header h2{color:#5c1a24;margin:0;font-weight:900;letter-spacing:.03em}.close{width:40px;height:40px;border:0;border-radius:50%;font-size:28px;background:transparent;color:#5c1a24}.close:hover{background:rgba(92,26,36,.12)}
+.form-row{display:grid;gap:13px}.form-row label{display:grid;gap:6px;color:#5a4a2c;font-weight:700}.form-row input,.form-row select,.form-row textarea{padding:11px;border:1px solid #b99a5a;border-radius:6px;background:rgba(255,250,235,.7);color:var(--ink)}.form-row textarea{min-height:74px}
+.modal-actions{display:flex;gap:10px;justify-content:flex-end;margin-top:19px}.save,.cancel,.delete{padding:11px 18px;border-radius:6px;font-weight:900;letter-spacing:.03em;border:1px solid}.save{background:linear-gradient(180deg,#e6c868,#b9931f);border-color:#8a6d1f;color:#1a1000;box-shadow:0 0 12px rgba(240,210,122,.5)}.save:hover{box-shadow:0 0 20px rgba(240,210,122,.9)}.cancel{background:transparent;border-color:#8a6d1f;color:#5a4a2c}.delete{margin-right:auto;background:transparent;border-color:#8c2a34;color:#8c2a34}.delete:hover{background:rgba(140,42,52,.12)}
+@media(max-width:760px){.toolbar{align-items:flex-start;flex-direction:column}.week-controls{width:100%}.week-label{flex:1;justify-content:center}}
+</style>
+</head>
+<body>
+<div class="bg-layer stars" id="starBg"></div><div class="bg-layer deco" id="decoBg"></div><div class="bg-layer" id="starLayer" style="z-index:80"></div>
+<main class="app">
+  <header class="toolbar">
+    <div class="title-area">
+      <div class="title-top">
+        <span class="crest" title="Хогвартс">🦅</span>
+        <h1 class="app-title">Расписание Хогвартса</h1>
+      </div>
+      <div class="app-subtitle">«Помни: сова прилетит, когда придёт время» ✨</div>
+    </div>
+    <div class="week-controls">
+      <button class="nav-btn" id="prevWeek">←</button>
+      <div class="week-label">🕯 <span id="weekLabel"></span></div>
+      <button class="nav-btn" id="nextWeek">→</button>
+    </div>
+  </header>
+  <section class="calendar-shell">
+    <div class="calendar-wrap">
+      <div class="calendar">
+        <div class="corner"></div>
+        <div class="day-head" data-day="0"><span class="day-title"></span><button class="header-plus" data-day="0">+</button></div>
+        <div class="day-head" data-day="1"><span class="day-title"></span><button class="header-plus" data-day="1">+</button></div>
+        <div class="day-head" data-day="2"><span class="day-title"></span><button class="header-plus" data-day="2">+</button></div>
+        <div class="day-head" data-day="3"><span class="day-title"></span><button class="header-plus" data-day="3">+</button></div>
+        <div class="day-head" data-day="4"><span class="day-title"></span><button class="header-plus" data-day="4">+</button></div>
+        <div class="day-head" data-day="5"><span class="day-title"></span><button class="header-plus" data-day="5">+</button></div>
+        <div class="day-head" data-day="6"><span class="day-title"></span><button class="header-plus" data-day="6">+</button></div>
+        <div class="time-column" id="timeColumn"></div>
+        <div class="day-column" data-day="0"></div><div class="day-column" data-day="1"></div><div class="day-column" data-day="2"></div><div class="day-column" data-day="3"></div><div class="day-column" data-day="4"></div><div class="day-column" data-day="5"></div><div class="day-column" data-day="6"></div>
+      </div>
+    </div>
+  </section>
+</main>
+<div class="modal" id="eventModal">
+  <div class="modal-card">
+    <div class="modal-header"><h2 id="modalTitle">✨ Новое занятие</h2><button class="close" id="closeModal">×</button></div>
+    <div class="form-row">
+      <label>Название<input id="eventTitle"></label>
+      <label>Ссылка (необязательно)<input id="eventLink" type="url"></label>
+      <label>День<select id="eventDay"><option value="0">Понедельник</option><option value="1">Вторник</option><option value="2">Среда</option><option value="3">Четверг</option><option value="4">Пятница</option><option value="5">Суббота</option><option value="6">Воскресенье</option></select></label>
+      <label>Начало<input id="eventStart" type="time" value="09:00"></label>
+      <label>Окончание<input id="eventEnd" type="time" value="10:00"></label>
+      <label>Цвет<select id="eventColor"></select></label>
+    </div>
+    <div class="modal-actions">
+      <button class="delete" id="deleteEvent">🗑 Удалить</button>
+      <button class="cancel" id="cancelModal">Отмена</button>
+      <button class="save" id="saveEvent">🌟 Сохранить</button>
+    </div>
+  </div>
+</div>
+<script>
+// ВАШИ КЛЮЧИ ОТ SUPABASE
+const SUPABASE_URL = "https://rjraqxssvhhgcqhanogr.supabase.co";
+const SUPABASE_KEY = "sb_publishable_kLqMVkjnp7HrMSlznBeOKg_iSZPDpXV";
+
+const START=7,END=22,CELL=95;
+let events=[], editing=null, week=new Date();
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const days=["Пн","Вт","Ср","Чт","Пт","Сб","Вс"], months=["января","февраля","марта","апреля","мая","июня","июля","августа","сентября","октября","ноября","декабря"];
+const COLORS=[{k:"school",l:"Голубой"},{k:"sky",l:"Небесный"},{k:"gold",l:"Золотой"},{k:"red",l:"Красный"},{k:"purple",l:"Фиолетовый"}];
+const mins=t=>{const[a,b]=t.split(":").map(Number);return a*60+b};
+const makeId=()=>Date.now()+"-"+Math.random().toString(16).slice(2);
+const esc=v=>{const e=document.createElement("div");e.textContent=v||"";return e.innerHTML};
+const safeUrl=v=>{try{const u=new URL(v);return/^https?:$/.test(u.protocol)?u.href:""}catch{return""}};
+
+// Функция для работы с Supabase API
+async function apiCall(path, method = 'GET', body = null) {
+  const headers = {
+    'apikey': SUPABASE_KEY,
+    'Authorization': `Bearer ${SUPABASE_KEY}`,
+    'Content-Type': 'application/json',
+    'Prefer': 'return=representation'
+  };
+  const options = { method, headers };
+  if (body) options.body = JSON.stringify(body);
+  
+  const res = await fetch(`${SUPABASE_URL}/rest/v1/${path}`, options);
+  if (!res.ok) throw new Error(await res.text());
+  return res.json();
+}
+
+// Загрузка данных
+async function load() {
+  try {
+    const data = await apiCall('schedule?id=eq.main');
+    if (data && data.length > 0 && data[0].events) {
+      events = data[0].events;
+    } else {
+      events = [];
+    }
+  } catch (e) {
+    console.error("Ошибка загрузки:", e);
+    events = [];
+  }
+}
+
+// Сохранение данных
+async function save() {
+  try {
+    // Проверяем, есть ли уже строка
+    const existing = await apiCall('schedule?id=eq.main');
+    if (existing && existing.length > 0) {
+      await apiCall('schedule?id=eq.main', 'PATCH', { events });
+    } else {
+      await apiCall('schedule', 'POST', { id: 'main', events });
+    }
+  } catch (e) {
+    console.error("Ошибка сохранения:", e);
+    alert("Не удалось сохранить! Проверьте интернет.");
+  }
+}
+
+function buildColorSelect(){const s=$("#eventColor");s.innerHTML="";COLORS.forEach(c=>{const o=document.createElement("option");o.value=c.k;o.textContent=c.l;s.appendChild(o)})}
+function stars(x,y,n=14){const l=$("#starLayer"),c=["#f0d27a","#e8dcc0","#a8b8e0","#c9a227","#fff6c8"],s=["★","✦","✧","✶"];for(let i=0;i<n;i++){const a=2*Math.PI*i/n,d=30+Math.random()*50,e=document.createElement("span");e.className="click-star";e.textContent=s[i%4];e.style.left=x+"px";e.style.top=y+"px";e.style.setProperty("--x",Math.cos(a)*d+"px");e.style.setProperty("--y",Math.sin(a)*d+"px");e.style.setProperty("--color",c[i%c.length]);e.style.setProperty("--size",14+Math.random()*13+"px");l.appendChild(e);setTimeout(()=>e.remove(),900)}}
+function bg(){const c=$("#starBg");for(let i=0;i<80;i++){const e=document.createElement("div");e.className="star";const s=1+Math.random()*2;e.style.width=s+"px";e.style.height=s+"px";e.style.left=Math.random()*100+"%";e.style.top=Math.random()*100+"%";e.style.setProperty("--dur",(1.4+Math.random()*3.5)+"s");c.appendChild(e)}const d=$("#decoBg");for(let i=0;i<7;i++){const e=document.createElement("div");e.className="candle";e.style.left=(5+Math.random()*90)+"%";e.style.top=(8+Math.random()*80)+"%";e.style.setProperty("--dur",(2.5+Math.random()*3)+"s");d.appendChild(e)}}
+function times(){const c=$("#timeColumn");c.innerHTML="";for(let h=START;h<=END;h++){const e=document.createElement("div");e.className="time-label";e.style.top=Math.round((h-START)*CELL)+"px";e.textContent=String(h).padStart(2,"0")+":00";c.appendChild(e)}const d=new Date(),m=d.getHours()*60+d.getMinutes();if(m>=START*60&&m<=END*60){const e=document.createElement("div");e.className="now-line";e.style.top=Math.round((m-START*60)/60*CELL)+"px";e.innerHTML='<span class="now-label">'+String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0")+'</span>';c.appendChild(e)}}
+function eventsRender(){$$(".day-column").forEach(col=>{const day=+col.dataset.day;col.querySelectorAll(".event").forEach(e=>e.remove());events.filter(e=>+e.day===day).forEach(ev=>{const st=mins(ev.start),en=mins(ev.end),top=Math.round((st-START*60)/60*CELL),h=Math.max(40,Math.round((en-st)/60*CELL));const card=document.createElement("div"),u=safeUrl(ev.link);card.className="event event-"+(ev.color||"school")+(ev.completed?" completed":"");card.style.top=top+"px";card.style.height=h+"px";card.innerHTML='<label class="complete-label"><input class="complete-checkbox" type="checkbox" '+(ev.completed?"checked":"")+'><span class="complete-mark">✓</span></label><div class="event-title">'+esc(ev.title)+'</div><div class="event-time">'+esc(ev.start)+'–'+esc(ev.end)+'</div><div class="event-footer">'+(u?'<a class="event-link" target="_blank" href="'+esc(u)+'">Открыть</a>':'<span></span>')+'</div>';card.onclick=e=>{if(!e.target.closest(".complete-label,.event-link"))edit(ev.id)};const cb=card.querySelector(".complete-checkbox");cb.onclick=e=>e.stopPropagation();cb.onchange=async()=>{ev.completed=cb.checked;card.classList.toggle("completed",cb.checked);stars(cb.getBoundingClientRect().left,cb.getBoundingClientRect().top,cb.checked?15:7);await save()};col.appendChild(card)})})}
+function render(){times();eventsRender()}
+function weekRender(){const l=new Date(week);l.setDate(l.getDate()+6);$("#weekLabel").textContent=week.getDate()+"–"+l.getDate()+" "+months[l.getMonth()];$$('.day-head').forEach((h,i)=>{const d=new Date(week);d.setDate(d.getDate()+i);h.querySelector('.day-title').textContent=days[i]+" · "+d.getDate()+" "+months[d.getMonth()];h.classList.toggle("today",d.toDateString()===new Date().toDateString())})}
+function shift(n){week.setDate(week.getDate()+7*n);weekRender()}
+function openNew(day){editing=null;$("#modalTitle").textContent="✨ Новое занятие";$("#eventTitle").value="";$("#eventLink").value="";$("#eventDay").value=day;$("#eventStart").value="09:00";$("#eventEnd").value="10:00";$("#deleteEvent").style.display="none";$("#eventModal").classList.add("open")}
+function edit(id){const e=events.find(x=>x.id===id);if(!e)return;editing=id;$("#modalTitle").textContent="✏️ Изменить занятие";$("#eventTitle").value=e.title;$("#eventLink").value=e.link||"";$("#eventDay").value=e.day;$("#eventStart").value=e.start;$("#eventEnd").value=e.end;$("#deleteEvent").style.display="block";$("#eventModal").classList.add("open")}
+function close(){$("#eventModal").classList.remove("open");editing=null}
+async function saveForm(){const t=$("#eventTitle").value.trim(),l=$("#eventLink").value.trim(),d=+$("#eventDay").value,s=$("#eventStart").value,e=$("#eventEnd").value,c=$("#eventColor").value;if(!t)return alert("Напиши название");if(mins(e)<=mins(s))return alert("Конец позже начала");const data={id:editing||makeId(),title:t,link:l,day:d,start:s,end:e,color:c,completed:events.find(x=>x.id===editing)?.completed||false};const i=events.findIndex(x=>x.id===editing);if(i>=0)events[i]=data;else events.push(data);await save();render();close()}
+async function del(){if(!editing||!confirm("Удалить?"))return;events=events.filter(e=>e.id!==editing);await save();render();close()}
+$$('.header-plus').forEach(b=>b.onclick=e=>{e.stopPropagation();stars(e.clientX,e.clientY);openNew(+b.dataset.day)});
+$("#prevWeek").onclick=()=>shift(-1);$("#nextWeek").onclick=()=>shift(1);
+$("#saveEvent").onclick=saveForm;$("#deleteEvent").onclick=del;
+$("#closeModal").onclick=close;$("#cancelModal").onclick=close;
+async function start(){buildColorSelect();weekRender();bg();await load();render();setInterval(times,60000)}
+start();
+</script>
+</body>
+</html>
