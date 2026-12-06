@@ -1,15 +1,3 @@
-Понял вас! Все замечания приняты. 
-
-1. **Искры** — теперь они вылетают точно из верхнего кончика палочки (а не из центра) и стали ярко-золотыми.
-2. **Надписи** — полностью убрал.
-3. **Огонек вместо галочки** — теперь при выполнении задания в уголке загорается настоящий анимированный огонек, как на свечах.
-4. **Курсор** — убрал стандартный `pointer` для всех интерактивных элементов. Теперь палочка не превращается в руку.
-5. **Точка нажатия** — я сдвинул хотспот курсора так, чтобы нажатие (и искры) срабатывало именно на верхнем кончике палочки.
-6. **Звук** — я добавил встроенный звук «магической шкатулки» (сгенерированный через Web Audio API, чтобы не грузить внешние файлы). Он будет проигрываться при нажатии на палочку.
-
-Обновите код:
-
-```html
 <!doctype html>
 <html lang="ru">
 <head>
@@ -34,15 +22,19 @@ body{
   margin:0;min-height:100vh;overflow:hidden;color:var(--parchment);
   font-family:"IM Fell English",Georgia,serif;
   background:radial-gradient(ellipse at 50% -10%, #1c2b45 0%, #0b1626 45%, #060b14 100%);
-  
-  /* Палочка. Хотспот (координаты 28 4) теперь ровно на верхнем кончике */
   cursor: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32"><path d="M5 27 L23 9" stroke="%235E3A1F" stroke-width="3" stroke-linecap="round"/><path d="M23 9 L27 5" stroke="%23F0D27A" stroke-width="3" stroke-linecap="round"/><circle cx="25" cy="7" r="3" fill="%23FFF" opacity="0.9"/><circle cx="25" cy="7" r="6" fill="%23F0D27A" opacity="0.4"/></svg>') 28 4, auto !important;
 }
-/* Убираем превращение в руку для всех интерактивных элементов */
-button, input, select, textarea, a, .event, label, .header-plus { cursor: inherit !important; }
-
+button,input,select,textarea,a,.event,label,.header-plus{cursor:inherit !important}
 button,input,select,textarea{font:inherit}
 h1,h2,.app-title,.week-label,.nav-btn,.save,.cancel,.delete{font-family:"Cinzel Decorative",Georgia,serif}
+
+/* Эффект нажатия для кнопок */
+button, .event, .header-plus {
+  transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+button:active, .event:active, .header-plus:active {
+  transform: scale(0.95) !important;
+}
 
 /* Свечи */
 .candle-ceiling{
@@ -97,8 +89,7 @@ h1,h2,.app-title,.week-label,.nav-btn,.save,.cancel,.delete{font-family:"Cinzel 
 
 .week-controls{display:flex;align-items:center;gap:10px}
 .nav-btn,.week-label{height:48px;border-radius:8px;border:1px solid var(--gold);box-shadow:0 0 12px rgba(201,162,39,.25),inset 0 0 8px rgba(201,162,39,.12)}
-.nav-btn{width:52px;color:var(--gold-bright);font-size:26px;font-weight:900;background:linear-gradient(180deg,#1b2740,#0f1828);transition:transform .15s}
-.nav-btn:hover{transform:translateY(-1px)}
+.nav-btn{width:52px;color:var(--gold-bright);font-size:26px;font-weight:900;background:linear-gradient(180deg,#1b2740,#0f1828)}
 .week-label{display:flex;align-items:center;min-width:220px;padding:0 18px;background:linear-gradient(180deg,#1b2740,#0f1828);font-weight:700;color:var(--gold-bright);font-size:18px}
 
 .calendar-shell{padding:6px;overflow:hidden;border-radius:14px;border:2px solid var(--gold);background:linear-gradient(180deg,#0e1727,#080e18);box-shadow:0 0 30px rgba(201,162,39,.2)}
@@ -108,7 +99,7 @@ h1,h2,.app-title,.week-label,.nav-btn,.save,.cancel,.delete{font-family:"Cinzel 
 .corner{border-bottom:1px solid var(--gold)}
 .day-head{display:flex;align-items:center;justify-content:center;padding:9px 37px 9px 7px;color:var(--gold-bright);text-align:center;font-size:15px;font-weight:700;border-bottom:1px solid var(--gold);border-right:1px solid var(--line)}
 .day-head.today{background:linear-gradient(180deg,#3a2c10,#1d1606);box-shadow:inset 0 0 18px rgba(240,210,122,.4)}
-.header-plus{position:absolute;top:7px;right:7px;width:27px;height:27px;border:1px solid var(--gold);border-radius:50%;color:var(--gold-bright);background:transparent;font-size:20px;font-weight:900;transition:all .18s}
+.header-plus{position:absolute;top:7px;right:7px;width:27px;height:27px;border:1px solid var(--gold);border-radius:50%;color:var(--gold-bright);background:transparent;font-size:20px;font-weight:900}
 .header-plus:hover{background:rgba(201,162,39,.2);transform:rotate(90deg)}
 
 .time-column,.day-column{position:relative;height:calc(var(--cell) * 15);background-image:linear-gradient(to bottom,var(--line) 0 1px,transparent 1px);background-size:100% var(--cell)}
@@ -117,21 +108,19 @@ h1,h2,.app-title,.week-label,.nav-btn,.save,.cancel,.delete{font-family:"Cinzel 
 .day-column.today{background-color:rgba(58,44,16,.25)}
 .time-label{position:absolute;left:0;right:0;height:var(--cell);display:flex;align-items:flex-start;justify-content:center;padding-top:2px;color:#9c8a5f;font-size:14px;font-weight:700}
 
-/* Карточка урока (Рваный пергамент) */
+/* Карточка урока */
 .event{
   position:absolute;right:6px;left:6px;padding:12px 10px;overflow:hidden;
   box-sizing:border-box;color:var(--ink);
-  transition:transform .15s;
-  
+  transition:transform 0.2s, box-shadow 0.2s;
   --mask: linear-gradient(#000 0 0) 50%/calc(100% - 10px) 100% no-repeat,
     radial-gradient(farthest-side,#000 97%,#0000) 0 0/10px 10px space;
   -webkit-mask: var(--mask);
   mask: var(--mask);
-  
   box-shadow: 0 4px 8px rgba(0,0,0,0.6);
 }
 .event:hover{transform:scale(1.02);}
-
+.event:active{transform:scale(0.95);}
 .event::before {
   content:""; position:absolute; inset:0; z-index:-1;
   background-image: url('data:image/svg+xml;utf8,<svg width="100" height="100" xmlns="http://www.w3.org/2000/svg"><filter id="noise"><feTurbulence type="fractalNoise" baseFrequency="0.05" numOctaves="3" stitchTiles="stitch"/><feColorMatrix type="matrix" values="0 0 0 0 0.8  0 0 0 0 0.7  0 0 0 0 0.5  0 0 0 0.15 0"/></filter><rect width="100%" height="100%" filter="url(%23noise)"/></svg>');
@@ -145,17 +134,16 @@ h1,h2,.app-title,.week-label,.nav-btn,.save,.cancel,.delete{font-family:"Cinzel 
 /* 36 цветов */
 .event-c01{background-color:#e6eef5} .event-c02{background-color:#dceaf7} .event-c03{background-color:#c8e6d4} .event-c04{background-color:#d4ecd8} .event-c05{background-color:#e2f0d8} .event-c06{background-color:#eaf0c9} .event-c07{background-color:#f5e0a8} .event-c08{background-color:#f7e8b0} .event-c09{background-color:#f7e2cc} .event-c10{background-color:#f5d4bc} .event-c11{background-color:#f5dccc} .event-c12{background-color:#f5ccc8} .event-c13{background-color:#f5d2d2} .event-c14{background-color:#f2c4c4} .event-c15{background-color:#f5c8cc} .event-c16{background-color:#f5dce4} .event-c17{background-color:#f2ccd4} .event-c18{background-color:#f0c4dc} .event-c19{background-color:#ecd4e6} .event-c20{background-color:#e6d0f2} .event-c21{background-color:#e2d0e6} .event-c22{background-color:#e6ddf2} .event-c23{background-color:#d8d8f2} .event-c24{background-color:#d0d8f2} .event-c25{background-color:#d8e6f2} .event-c26{background-color:#d4ece8} .event-c27{background-color:#d4ece0} .event-c28{background-color:#d8efe8} .event-c29{background-color:#e0f1f3} .event-c30{background-color:#f2e4c8} .event-c31{background-color:#f7f2d6} .event-c32{background-color:#f2e8d2} .event-c33{background-color:#e8dcc0} .event-c34{background-color:#e8ccb4} .event-c35{background-color:#dde4d4} .event-c36{background-color:#e6e4bd}
 
-/* Чекбокс (Огонек вместо галочки) */
+/* Чекбокс (Огонек) */
 .complete-label{position:absolute;top:6px;right:6px;z-index:5;width:24px;height:24px;cursor:pointer}
 .complete-checkbox{position:absolute;opacity:0}
 .complete-mark{
   display:grid;width:22px;height:22px;place-items:center;
-  border:2px solid #8a6d1f;border-radius:50%; /* Круглая рамка для огонька */
+  border:2px solid #8a6d1f;border-radius:50%;
   color:transparent;background:rgba(255,248,225,.7);
   font-weight:900;font-size:14px;transition:all .3s;
   position:relative;
 }
-/* Анимация огонька */
 .complete-checkbox:checked+.complete-mark{
   background:#1a1206; border-color:#e07b1a;
   box-shadow: 0 0 10px #ffcf6b, 0 0 20px rgba(224,123,26,.8);
@@ -172,7 +160,7 @@ h1,h2,.app-title,.week-label,.nav-btn,.save,.cancel,.delete{font-family:"Cinzel 
 .now-line{position:absolute;right:0;left:0;z-index:4;height:2px;background:linear-gradient(90deg,transparent,#f0d27a,#f0d27a,transparent);box-shadow:0 0 10px #f0d27a}
 .now-label{position:absolute;top:-18px;left:-69px;padding:5px 9px;border:1px solid var(--gold);border-radius:5px;color:var(--gold-bright);background:#1a1206;font-size:12px;font-weight:700}
 
-/* Модалка (Свиток) */
+/* Модалка */
 .modal{position:fixed;inset:0;z-index:40;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(3,8,16,.85)}
 .modal.open{display:flex}
 .modal-card{
@@ -290,34 +278,20 @@ const makeId=()=>Date.now()+"-"+Math.random().toString(16).slice(2);
 const esc=v=>{const e=document.createElement("div");e.textContent=v||"";return e.innerHTML};
 const safeUrl=v=>{try{const u=new URL(v);return/^https?:$/.test(u.protocol)?u.href:""}catch{return""}};
 
-// Звук музыкальной шкатулки
 let audioCtx = null;
 function playMagicSound() {
-  if (!audioCtx) {
-    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-  }
+  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
   if (audioCtx.state === 'suspended') audioCtx.resume();
-
   const now = audioCtx.currentTime;
-  const notes = [1046.50, 1318.51, 1567.98, 2093.00]; // Очень высокие, "хрустальные" ноты
-  
+  const notes = [1046.50, 1318.51, 1567.98, 2093.00];
   notes.forEach((freq, i) => {
-    const osc = audioCtx.createOscillator();
-    const gain = audioCtx.createGain();
-    
-    osc.type = 'sine';
-    osc.frequency.value = freq;
-    
-    // Быстрое затухание для эффекта "капельки" или шкатулки
+    const osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
+    osc.type = 'sine'; osc.frequency.value = freq;
     gain.gain.setValueAtTime(0, now + i * 0.08);
     gain.gain.linearRampToValueAtTime(0.3, now + i * 0.08 + 0.02);
     gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.08 + 0.6);
-    
-    osc.connect(gain);
-    gain.connect(audioCtx.destination);
-    
-    osc.start(now + i * 0.08);
-    osc.stop(now + i * 0.08 + 0.6);
+    osc.connect(gain); gain.connect(audioCtx.destination);
+    osc.start(now + i * 0.08); osc.stop(now + i * 0.08 + 0.6);
   });
 }
 
@@ -357,7 +331,6 @@ function buildColorSelect(){
   });
 }
 
-// Искры из кончика палочки (смещение +28px по X, -4px по Y)
 function createSparks(x, y, n=15) {
   const l = $("#sparkLayer");
   const colors = ["#ffdf00", "#ffea00", "#d4af37", "#ffffff"];
@@ -366,7 +339,6 @@ function createSparks(x, y, n=15) {
     const e = document.createElement("div"); e.className = "click-spark";
     const size = 4 + Math.random() * 8;
     e.style.width = size + "px"; e.style.height = size + "px";
-    // Смещение к кончику палочки
     e.style.left = (x + 20) + "px"; 
     e.style.top = (y - 12) + "px";
     e.style.setProperty("--x", Math.cos(a) * d + "px");
@@ -465,18 +437,17 @@ async function del(){
   await save();render();close();
 }
 
-$$('.header-plus').forEach(b=>b.onclick=e=>{e.stopPropagation();createSparks(e.clientX,e.clientY);openNew(+b.dataset.day)});
-$("#prevWeek").onclick=()=>shift(-1);
-$("#nextWeek").onclick=()=>shift(1);
-$("#saveEvent").onclick=saveForm;
-$("#deleteEvent").onclick=del;
-$("#closeModal").onclick=close;
-$("#cancelModal").onclick=close;
+$$('.header-plus').forEach(b=>b.onclick=e=>{e.stopPropagation();playMagicSound();createSparks(e.clientX,e.clientY);openNew(+b.dataset.day)});
+$("#prevWeek").onclick=()=>{playMagicSound();shift(-1)};
+$("#nextWeek").onclick=()=>{playMagicSound();shift(1)};
+$("#saveEvent").onclick=()=>{playMagicSound();saveForm()};
+$("#deleteEvent").onclick=()=>{playMagicSound();del()};
+$("#closeModal").onclick=()=>{playMagicSound();close()};
+$("#cancelModal").onclick=()=>{playMagicSound();close()};
 
-// Глобальный клик для искр и звука
 document.onclick=e=>{
-  playMagicSound();
   if(e.target.closest("button,input,select,textarea,a,.event,.modal-card"))return;
+  playMagicSound();
   createSparks(e.clientX,e.clientY);
 };
 
@@ -487,4 +458,3 @@ start();
 </script>
 </body>
 </html>
-```
